@@ -1,0 +1,8 @@
+<?php
+session_start(); include "db.php";
+if(!isset($_SESSION['user_id'])){header("Location: login.php");exit();}
+$wish=$_SESSION['wishlist']??[];$items=[];
+if($wish){$ids=implode(',',array_map('intval',array_keys($wish)));$r=mysqli_query($conn,"SELECT * FROM products WHERE id IN ($ids) ORDER BY id DESC");while($row=mysqli_fetch_assoc($r))$items[]=$row;}
+?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wishlist - Apple Clone</title><link rel="stylesheet" href="style.css"></head>
+<body><?php include "navbar.php"; ?><section class="products-section"><div class="section-heading"><p class="eyebrow">Saved</p><h1>Your Wishlist</h1><p>Products you want to remember.</p></div><div class="product-container"><?php if($items): foreach($items as $p): ?><article class="product-card"><div class="product-image"><img src="assets/<?php echo htmlspecialchars($p['image']); ?>" alt="<?php echo htmlspecialchars($p['product_name']); ?>"></div><p class="card-category"><?php echo htmlspecialchars($p['category']); ?></p><h2><?php echo htmlspecialchars($p['product_name']); ?></h2><h3>₹<?php echo number_format($p['price']); ?></h3><div class="card-actions"><a class="product-btn" href="add_to_cart.php?id=<?php echo $p['id']; ?>">Add to Bag</a><a class="outline-btn" href="toggle_wishlist.php?id=<?php echo $p['id']; ?>">Remove</a></div></article><?php endforeach; else: ?><div class="empty-state"><h2>Your wishlist is empty.</h2><p>Save products you like.</p><a class="product-btn" href="products.php">Explore Products</a></div><?php endif; ?></div></section><?php include "footer.php"; ?></body></html>
